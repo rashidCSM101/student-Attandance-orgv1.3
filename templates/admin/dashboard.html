@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Admin Dashboard</h2>
+    
+    <div class="row mt-4">
+        <div class="col-6 col-md-3 mb-3 mb-md-0">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <h5 class="card-title text-center">Total Students</h5>
+                    <h2 class="card-text mb-0">{{ total_students }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3 mb-md-0">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <h5 class="card-title text-center">Active Students</h5>
+                    <h2 class="card-text mb-0">{{ active_students }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3 mb-md-0">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <h5 class="card-title text-center">Total Subjects</h5>
+                    <h2 class="card-text mb-0">{{ total_subjects }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <h5 class="card-title text-center">Pending Approvals</h5>
+                    <h2 class="card-text mb-0">{{ pending_count }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Students List</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Roll Number</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                <tr>
+                                    <td>{{ student.roll_number }}</td>
+                                    <td>{{ student.name }}</td>
+                                    <td>{{ student.email }}</td>
+                                    <td>
+                                        {% if student.is_approved %}
+                                        <span class="badge bg-success">Approved</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if not student.is_approved %}
+                                        <div class="d-flex flex-column flex-md-row gap-2">
+                                            <a href="{{ url_for('admin.approve_user', user_id=student.id) }}" class="btn btn-sm btn-success mb-2 mb-md-0">Approve</a>
+                                            <a href="{{ url_for('admin.reject_user', user_id=student.id) }}" class="btn btn-sm btn-danger">Reject</a>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Make table responsive for small screens
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.innerWidth < 768) {
+            const table = document.querySelector('table');
+            if (table) {
+                table.classList.add('table-sm');
+            }
+        }
+    });
+</script>
+{% endblock %}

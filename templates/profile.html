@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Profile Header -->
+        <div class="col-md-12 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="profile-avatar me-4">
+                            {% if current_user.profile_pic %}
+                            <img src="{{ url_for('static', filename=current_user.profile_pic) }}" alt="Profile Picture" class="rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">
+                            {% else %}
+                            <i class="material-icons" style="font-size: 100px; color: #0d6efd;">account_circle</i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h2 class="mb-1">{{ current_user.name }}</h2>
+                            <p class="text-muted mb-1">{{ current_user.role.title() }}</p>
+                            <p class="text-muted mb-0">{{ current_user.department or 'Department not set' }}</p>
+                            {% if current_user.role == 'student' %}
+                            <button type="button" class="btn btn-sm btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                                <i class="material-icons align-middle me-1" style="font-size: 16px;">edit</i> Edit Profile
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="material-icons align-middle me-2">person</i> Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <th>Roll Number</th>
+                                <td>{{ current_user.roll_number }}</td>
+                            </tr>
+                            <tr>
+                                <th>Email</th>
+                                <td>{{ current_user.email }}</td>
+                            </tr>
+                            <tr>
+                                <th>CNIC Number</th>
+                                <td>{{ current_user.cnic_number or 'Not provided' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date of Birth</th>
+                                <td>{{ current_user.date_of_birth.strftime('%B %d, %Y') if current_user.date_of_birth else 'Not provided' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Phone</th>
+                                <td>{{ current_user.phone or 'Not provided' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Gender</th>
+                                <td>{{ current_user.gender or 'Not provided' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Address</th>
+                                <td>{{ current_user.address or 'Not provided' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Educational Background -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0"><i class="material-icons align-middle me-2">school</i> Educational Background</h5>
+                </div>
+                <div class="card-body">
+                    <div class="education-section mb-4">
+                        <h6 class="text-primary">Current Education</h6>
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <th>Department</th>
+                                    <td>{{ current_user.department or 'Not provided' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Current Semester</th>
+                                    <td>{{ current_user.current_semester or 'Not provided' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="education-section mb-4">
+                        <h6 class="text-primary">Class XII</h6>
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <th>School</th>
+                                    <td>{{ current_user.twelfth_school or 'Not provided' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Percentage</th>
+                                    <td>{% if current_user.twelfth_percentage %}{{ current_user.twelfth_percentage }}%{% else %}Not provided{% endif %}</td>
+                                </tr>
+                                <tr>
+                                    <th>Year</th>
+                                    <td>{{ current_user.twelfth_year or 'Not provided' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="education-section">
+                        <h6 class="text-primary">Class X</h6>
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <th>School</th>
+                                    <td>{{ current_user.tenth_school or 'Not provided' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Percentage</th>
+                                    <td>{% if current_user.tenth_percentage %}{{ current_user.tenth_percentage }}%{% else %}Not provided{% endif %}</td>
+                                </tr>
+                                <tr>
+                                    <th>Year</th>
+                                    <td>{{ current_user.tenth_year or 'Not provided' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+{% if current_user.role == 'student' %}
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editProfileModalLabel"><i class="material-icons align-middle me-2">edit</i> Edit Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('update_profile') }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <ul class="nav nav-tabs" id="profileTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal" type="button" role="tab">Personal</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="education-tab" data-bs-toggle="tab" data-bs-target="#education" type="button" role="tab">Education</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="photo-tab" data-bs-toggle="tab" data-bs-target="#photo" type="button" role="tab">Profile Photo</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content p-3" id="profileTabsContent">
+                        <!-- Personal Information Tab -->
+                        <div class="tab-pane fade show active" id="personal" role="tabpanel" aria-labelledby="personal-tab">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="name" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="name" name="name" value="{{ current_user.name }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email" name="email" value="{{ current_user.email }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="cnic_number" class="form-label">CNIC Number</label>
+                                    <input type="text" class="form-control" id="cnic_number" name="cnic_number" value="{{ current_user.cnic_number or '' }}" placeholder="XXXXXXXXXXXXX">
+                                    <div class="form-text">Format: XXXXX-XXXXXXX-X (without dashes)</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="date_of_birth" class="form-label">Date of Birth</label>
+                                    <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" value="{{ current_user.date_of_birth.strftime('%Y-%m-%d') if current_user.date_of_birth else '' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone" name="phone" value="{{ current_user.phone or '' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="gender" class="form-label">Gender</label>
+                                    <select class="form-select" id="gender" name="gender">
+                                        <option value="">Select Gender</option>
+                                        <option value="Male" {% if current_user.gender == 'Male' %}selected{% endif %}>Male</option>
+                                        <option value="Female" {% if current_user.gender == 'Female' %}selected{% endif %}>Female</option>
+                                        <option value="Other" {% if current_user.gender == 'Other' %}selected{% endif %}>Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label for="address" class="form-label">Address</label>
+                                    <textarea class="form-control" id="address" name="address" rows="3">{{ current_user.address or '' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Education Tab -->
+                        <div class="tab-pane fade" id="education" role="tabpanel" aria-labelledby="education-tab">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="department" class="form-label">Department</label>
+                                    <input type="text" class="form-control" id="department" name="department" value="{{ current_user.department or '' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="current_semester" class="form-label">Current Semester</label>
+                                    <input type="number" class="form-control" id="current_semester" name="current_semester" value="{{ current_user.current_semester or '' }}" min="1" max="8">
+                                </div>
+                                
+                                <div class="col-12 mt-4">
+                                    <h6 class="border-bottom pb-2">Class XII Details</h6>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="twelfth_school" class="form-label">School/College Name</label>
+                                    <input type="text" class="form-control" id="twelfth_school" name="twelfth_school" value="{{ current_user.twelfth_school or '' }}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="twelfth_percentage" class="form-label">Percentage</label>
+                                    <input type="number" class="form-control" id="twelfth_percentage" name="twelfth_percentage" value="{{ current_user.twelfth_percentage or '' }}" step="0.01" min="0" max="100">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="twelfth_year" class="form-label">Year</label>
+                                    <input type="number" class="form-control" id="twelfth_year" name="twelfth_year" value="{{ current_user.twelfth_year or '' }}" min="2000" max="2030">
+                                </div>
+                                
+                                <div class="col-12 mt-4">
+                                    <h6 class="border-bottom pb-2">Class X Details</h6>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="tenth_school" class="form-label">School Name</label>
+                                    <input type="text" class="form-control" id="tenth_school" name="tenth_school" value="{{ current_user.tenth_school or '' }}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="tenth_percentage" class="form-label">Percentage</label>
+                                    <input type="number" class="form-control" id="tenth_percentage" name="tenth_percentage" value="{{ current_user.tenth_percentage or '' }}" step="0.01" min="0" max="100">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="tenth_year" class="form-label">Year</label>
+                                    <input type="number" class="form-control" id="tenth_year" name="tenth_year" value="{{ current_user.tenth_year or '' }}" min="2000" max="2030">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Photo Tab -->
+                        <div class="tab-pane fade" id="photo" role="tabpanel" aria-labelledby="photo-tab">
+                            <div class="text-center mb-4">
+                                {% if current_user.profile_pic %}
+                                <img src="{{ url_for('static', filename=current_user.profile_pic) }}" alt="Current Profile Picture" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                                {% else %}
+                                <i class="material-icons" style="font-size: 150px; color: #0d6efd;">account_circle</i>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <label for="profile_pic" class="form-label">Upload New Profile Picture</label>
+                                <input class="form-control" type="file" id="profile_pic" name="profile_pic" accept="image/*">
+                                <div class="form-text">Upload a square image for best results. Maximum size: 5MB.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="material-icons align-middle me-1" style="font-size: 16px;">save</i> Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+                <h2 class="mb-3 mb-md-0">Welcome, {{ user.name }}</h2>
+                <div class="user-info">
+                    <span class="badge bg-primary">{{ user.role.title() }}</span>
+                    <span class="badge bg-info">{{ user.roll_number }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overall Attendance Stats -->
+    <div class="row mb-4">
+        <div class="col-6 col-md-3 mb-3 mb-md-0">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <h5 class="card-title text-center">Total Classes</h5>
+                    <p class="card-text h2 mb-0">{{ total_classes }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 mb-3 mb-md-0">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <h5 class="card-title text-center">Present</h5>
+                    <p class="card-text h2 mb-0">{{ present_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card bg-danger text-white h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <h5 class="card-title text-center">Absent</h5>
+                    <p class="card-text h2 mb-0">{{ absent_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <h5 class="card-title text-center">Late</h5>
+                    <p class="card-text h2 mb-0">{{ late_count }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overall Attendance Progress -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Overall Attendance</h5>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-success" 
+                             role="progressbar" 
+                             style="width: {{ attendance_percentage }}%"
+                             aria-valuenow="{{ attendance_percentage }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                            {{ "%.1f"|format(attendance_percentage) }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject-wise Attendance -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Subject-wise Attendance</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Total Classes</th>
+                                    <th>Present</th>
+                                    <th>Attendance %</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for subject, data in attendance_by_subject.items() %}
+                                <tr>
+                                    <td>{{ subject }}</td>
+                                    <td>{{ data.total }}</td>
+                                    <td>{{ data.present }}</td>
+                                    <td>
+                                        <div class="progress">
+                                            <div class="progress-bar {% if data.percentage >= 75 %}bg-success{% elif data.percentage >= 60 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ data.percentage }}%"
+                                                 aria-valuenow="{{ data.percentage }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                                {{ "%.1f"|format(data.percentage) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if data.percentage >= 75 %}
+                                            <span class="badge bg-success">Good</span>
+                                        {% elif data.percentage >= 60 %}
+                                            <span class="badge bg-warning">Average</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Poor</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Make table responsive for small screens
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.innerWidth < 768) {
+            const table = document.querySelector('table');
+            if (table) {
+                table.classList.add('table-sm');
+            }
+        }
+    });
+</script>
+{% endblock %}

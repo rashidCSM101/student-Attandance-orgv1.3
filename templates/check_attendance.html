@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="material-icons align-middle me-2">fact_check</i> Check Your Attendance</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">Enter your roll number and CNIC number to view your attendance records.</p>
+                    
+                    <form method="POST" action="{{ url_for('check_attendance') }}">
+                        <div class="mb-3">
+                            <label for="roll_number" class="form-label">Roll Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="material-icons">badge</i></span>
+                                <input type="text" class="form-control" id="roll_number" name="roll_number" placeholder="Enter your roll number" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="cnic_number" class="form-label">CNIC Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="material-icons">credit_card</i></span>
+                                <input type="text" class="form-control" id="cnic_number" name="cnic_number" placeholder="Enter your CNIC number" required>
+                            </div>
+                            <div class="form-text">Format: XXXXX-XXXXXXX-X (without dashes)</div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="material-icons align-middle me-2">search</i> Check Attendance
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="text-center">
+                        <small class="text-muted">If you're a registered student, you can <a href="{{ url_for('login') }}">login</a> to access your complete profile.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+                <h2 class="mb-3 mb-md-0">Attendance Report: {{ student.name }}</h2>
+                <div class="user-info">
+                    <span class="badge bg-info">{{ student.roll_number }}</span>
+                    <span class="badge bg-secondary">{{ student.department or 'Department not set' }}</span>
+                </div>
+            </div>
+            <div class="alert alert-info">
+                <i class="material-icons align-middle me-2">info</i>
+                This is a one-time view of your attendance. For regular access, please <a href="{{ url_for('login') }}">login</a> to your account.
+            </div>
+        </div>
+    </div>
+
+    <!-- Overall Attendance Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Classes</h5>
+                    <p class="card-text display-4">{{ total_classes }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Present</h5>
+                    <p class="card-text display-4">{{ present_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Absent</h5>
+                    <p class="card-text display-4">{{ absent_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Late</h5>
+                    <p class="card-text display-4">{{ late_count }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overall Progress -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Overall Attendance</h5>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar bg-success overall-progress" role="progressbar" 
+                             aria-valuenow="{{ attendance_percentage }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                            {{ "%.1f"|format(attendance_percentage) }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject-wise Attendance -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Subject-wise Attendance</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Total Classes</th>
+                                    <th>Present</th>
+                                    <th>Attendance %</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for subject, data in attendance_by_subject.items() %}
+                                <tr>
+                                    <td>{{ subject }}</td>
+                                    <td>{{ data.total }}</td>
+                                    <td>{{ data.present }}</td>
+                                    <td>
+                                        <div class="progress">
+                                            <div class="progress-bar subject-progress {% if data.percentage >= 75 %}bg-success{% elif data.percentage >= 60 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 role="progressbar" 
+                                                 aria-valuenow="{{ data.percentage }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100"
+                                                 data-percentage="{{ data.percentage }}">
+                                                {{ "%.1f"|format(data.percentage) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if data.percentage >= 75 %}
+                                            <span class="badge bg-success">Good</span>
+                                        {% elif data.percentage >= 60 %}
+                                            <span class="badge bg-warning">Warning</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Critical</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set overall progress bar width
+        const overallProgressBar = document.querySelector('.overall-progress');
+        const overallPercentage = overallProgressBar.getAttribute('aria-valuenow');
+        overallProgressBar.style.width = overallPercentage + '%';
+        
+        // Set subject progress bar widths
+        const subjectProgressBars = document.querySelectorAll('.subject-progress');
+        subjectProgressBars.forEach(function(bar) {
+            const percentage = bar.getAttribute('data-percentage');
+            bar.style.width = percentage + '%';
+        });
+    });
+</script>
+{% endblock %}
