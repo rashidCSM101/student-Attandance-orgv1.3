@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Subjects{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Manage Your Subjects</h2>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Enrolled Subjects</h5>
+                </div>
+                <div class="card-body">
+                    {% if enrolled_subjects %}
+                        <ul class="list-group">
+                            {% for subject in enrolled_subjects %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ subject.name }} <span class="badge bg-secondary">{{ subject.code }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">You are not enrolled in any subjects yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Available Subjects</h5>
+                </div>
+                <div class="card-body">
+                    {% if available_subjects %}
+                        <form method="POST" action="{{ url_for('student.manage_subjects') }}">
+                            <div class="mb-3">
+                                <label for="subject_id" class="form-label">Select a subject to enroll</label>
+                                <select class="form-select" id="subject_id" name="subject_id" required>
+                                    <option value="" selected disabled>-- Choose a subject --</option>
+                                    {% for subject in available_subjects %}
+                                        <option value="{{ subject.id }}">{{ subject.name }} ({{ subject.code }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-success">Register</button>
+                        </form>
+                    {% else %}
+                        <p class="text-muted">You are enrolled in all available subjects.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

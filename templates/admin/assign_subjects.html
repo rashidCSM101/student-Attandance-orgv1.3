@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Assign Subjects to Teacher</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">Teacher Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Name:</strong> {{ teacher.name }}</p>
+                    <p><strong>Email:</strong> {{ teacher.email }}</p>
+                    <p><strong>Employee ID:</strong> {{ teacher.roll_number }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Department:</strong> {{ teacher.department or 'Not specified' }}</p>
+                    <p><strong>Qualification:</strong> {{ teacher.qualification or 'Not specified' }}</p>
+                    <p><strong>Status:</strong> 
+                        {% if teacher.is_approved %}
+                        <span class="badge bg-success">Approved</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">Assign Subjects</h5>
+        </div>
+        <div class="card-body">
+            {% if subjects %}
+            <form method="POST" action="{{ url_for('admin.assign_subjects', teacher_id=teacher.id) }}">
+                <div class="mb-3">
+                    <label class="form-label">Select Subjects to Assign</label>
+                    <div class="row">
+                        {% for subject in subjects %}
+                        <div class="col-md-4 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="subjects" value="{{ subject.id }}" id="subject_{{ subject.id }}"
+                                       {% if subject.id in assigned_subject_ids %}checked{% endif %}>
+                                <label class="form-check-label" for="subject_{{ subject.id }}">
+                                    {{ subject.name }} ({{ subject.code }})
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{{ url_for('admin.manage_teachers') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Assignments</button>
+                </div>
+            </form>
+            {% else %}
+            <div class="alert alert-info">
+                <p>No subjects available to assign. Please add subjects first.</p>
+                <a href="{{ url_for('admin.manage_subjects') }}" class="btn btn-primary">Add Subjects</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

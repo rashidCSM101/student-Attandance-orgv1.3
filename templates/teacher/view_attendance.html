@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">View Attendance - {{ subject.name }} ({{ subject.code }})</h2>
+    
+    <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Attendance Records</h5>
+            <a href="{{ url_for('teacher.mark_attendance', subject_id=subject.id) }}" class="btn btn-light btn-sm">Mark New Attendance</a>
+        </div>
+        <div class="card-body">
+            {% if attendance_dates %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Roll Number</th>
+                            <th>Student Name</th>
+                            {% for date in attendance_dates %}
+                            <th>{{ date.strftime('%d-%m-%Y') }}</th>
+                            {% endfor %}
+                            <th>Present %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.roll_number }}</td>
+                            <td>{{ student.name }}</td>
+                            {% for date in attendance_dates %}
+                            {% set date_str = date.strftime('%Y-%m-%d') %}
+                            {% set status = attendance_records[student.id][date_str] %}
+                            <td class="text-center">
+                                {% if status == 'Present' %}
+                                <span class="badge bg-success">P</span>
+                                {% elif status == 'Absent' %}
+                                <span class="badge bg-danger">A</span>
+                                {% elif status == 'Late' %}
+                                <span class="badge bg-warning text-dark">L</span>
+                                {% else %}
+                                <span class="badge bg-secondary">-</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            <td>
+                                {% set present_count = 0 %}
+                                {% set total_count = 0 %}
+                                {% for date in attendance_dates %}
+                                {% set date_str = date.strftime('%Y-%m-%d') %}
+                                {% if attendance_records[student.id][date_str] in ['Present', 'Late'] %}
+                                {% set present_count = present_count + 1 %}
+                                {% endif %}
+                                {% if attendance_records[student.id][date_str] != 'Not Marked' %}
+                                {% set total_count = total_count + 1 %}
+                                {% endif %}
+                                {% endfor %}
+                                {% if total_count > 0 %}
+                                {{ ((present_count / total_count) * 100) | round(1) }}%
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-4">
+                <h5>Edit Attendance by Date:</h5>
+                <div class="list-group">
+                    {% for date in attendance_dates %}
+                    <a href="{{ url_for('teacher.edit_attendance', subject_id=subject.id, date=date.strftime('%Y-%m-%d')) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        {{ date.strftime('%d %B, %Y') }}
+                        <span class="badge bg-primary rounded-pill">Edit</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <p>No attendance records found for this subject. Please mark attendance first.</p>
+                <a href="{{ url_for('teacher.mark_attendance', subject_id=subject.id) }}" class="btn btn-primary">Mark Attendance</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

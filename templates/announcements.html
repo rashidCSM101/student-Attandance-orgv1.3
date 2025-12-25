@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4">Announcements</h1>
+            <p class="lead">Stay updated with the latest news and events</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        {% if announcements %}
+            {% for announcement in announcements %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    {% if announcement.image %}
+                    <img src="{{ announcement.image }}" class="card-img-top" alt="{{ announcement.title }}">
+                    {% else %}
+                    <div class="card-img-top bg-light text-center py-5">
+                        <i class="fas fa-bullhorn fa-3x text-primary"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ announcement.title }}</h5>
+                        <p class="card-text">{{ announcement.content|truncate(150) }}</p>
+                        <p class="card-text"><small class="text-muted">Posted on {{ announcement.date_posted.strftime('%d %B, %Y') }}</small></p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#announcementModal{{ announcement.id }}">
+                            Read More
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Announcement Modal -->
+                <div class="modal fade" id="announcementModal{{ announcement.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">{{ announcement.title }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                {% if announcement.image %}
+                                <div class="text-center mb-3">
+                                    <img src="{{ announcement.image }}" alt="{{ announcement.title }}" class="img-fluid" style="max-height: 300px;">
+                                </div>
+                                {% endif %}
+                                <p>{{ announcement.content }}</p>
+                                <small class="text-muted">Posted on: {{ announcement.date_posted.strftime('%d %B, %Y at %H:%M') }}</small>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <p class="mb-0">No announcements available at this time.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

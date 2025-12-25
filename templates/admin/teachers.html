@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Manage Teachers</h2>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">All Teachers</h5>
+            <a href="{{ url_for('admin.pending_approvals') }}" class="btn btn-light btn-sm">
+                <i class="fas fa-user-check"></i> Pending Approvals
+                <span class="badge bg-warning text-dark">{{ pending_teacher_count }}</span>
+            </a>
+        </div>
+        <div class="card-body">
+            {% if teachers %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Employee ID</th>
+                            <th>Status</th>
+                            <th>Department</th>
+                            <th>Assigned Subjects</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for teacher in teachers %}
+                        <tr>
+                            <td>{{ teacher.id }}</td>
+                            <td>{{ teacher.name }}</td>
+                            <td>{{ teacher.email }}</td>
+                            <td>{{ teacher.roll_number }}</td>
+                            <td>
+                                {% if teacher.is_approved %}
+                                <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ teacher.department or 'Not specified' }}</td>
+                            <td>
+                                {% if teacher.assigned_subjects %}
+                                <ul class="list-unstyled mb-0">
+                                    {% for subject in teacher.assigned_subjects %}
+                                    <li><span class="badge bg-info text-dark">{{ subject.name }} ({{ subject.code }})</span></li>
+                                    {% endfor %}
+                                </ul>
+                                {% else %}
+                                <span class="text-muted">No subjects assigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('admin.assign_subjects', teacher_id=teacher.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-book"></i> Assign Subjects
+                                    </a>
+                                    {% if not teacher.is_approved %}
+                                    <form action="{{ url_for('admin.approve_user', user_id=teacher.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="fas fa-check"></i> Approve
+                                        </button>
+                                    </form>
+                                    <form action="{{ url_for('admin.reject_user', user_id=teacher.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to reject this teacher?')">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <p class="mb-0">No teachers found in the system.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

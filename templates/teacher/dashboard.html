@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Teacher Dashboard</h2>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        {% if current_user.profile_pic %}
+                        <img src="{{ current_user.profile_pic }}" alt="Profile Picture" class="rounded-circle img-fluid" style="width: 150px; height: 150px; object-fit: cover;">
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/default-profile.jpg') }}" alt="Default Profile" class="rounded-circle img-fluid" style="width: 150px; height: 150px; object-fit: cover;">
+                        {% endif %}
+                    </div>
+                    <h5 class="card-title">{{ current_user.name }}</h5>
+                    <p class="card-text"><strong>Email:</strong> {{ current_user.email }}</p>
+                    <p class="card-text"><strong>Employee ID:</strong> {{ current_user.roll_number }}</p>
+                    <p class="card-text"><strong>Department:</strong> {{ current_user.department or 'Not specified' }}</p>
+                    <div class="d-grid">
+                        <a href="{{ url_for('teacher.profile') }}" class="btn btn-outline-primary">Edit Profile</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">Quick Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <h3 class="mb-0">{{ subjects|length }}</h3>
+                                <p class="small text-muted mb-0">Assigned Subjects</p>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <h3 class="mb-0">{{ today_attendance_count }}</h3>
+                                <p class="small text-muted mb-0">Today's Attendance</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded">
+                                <h3 class="mb-0">{{ total_students }}</h3>
+                                <p class="small text-muted mb-0">Total Students</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded">
+                                <h3 class="mb-0">{{ present_percentage }}%</h3>
+                                <p class="small text-muted mb-0">Present Rate</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">Assigned Subjects</h5>
+                </div>
+                <div class="card-body">
+                    {% if subjects %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Subject Name</th>
+                                    <th>Subject Code</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for subject in subjects %}
+                                <tr>
+                                    <td>{{ subject.name }}</td>
+                                    <td>{{ subject.code }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('teacher.mark_attendance', subject_id=subject.id) }}" class="btn btn-sm btn-success">
+                                                <i class="fas fa-clipboard-check"></i> Mark Attendance
+                                            </a>
+                                            <a href="{{ url_for('teacher.view_attendance', subject_id=subject.id) }}" class="btn btn-sm btn-info ms-1">
+                                                <i class="fas fa-chart-bar"></i> View Records
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">You have not been assigned any subjects yet. Please contact the administrator.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">Recent Attendance Records</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_attendance %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Subject</th>
+                                    <th>Present</th>
+                                    <th>Absent</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in recent_attendance %}
+                                <tr>
+                                    <td>{{ record.date.strftime('%d-%m-%Y') }}</td>
+                                    <td>{{ record.subject_name }}</td>
+                                    <td>{{ record.present_count }}</td>
+                                    <td>{{ record.absent_count }}</td>
+                                    <td>
+                                        <a href="{{ url_for('teacher.view_attendance_date', subject_id=record.subject_id, date=record.date.strftime('%Y-%m-%d')) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">No recent attendance records found.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

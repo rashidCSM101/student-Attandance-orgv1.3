@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4">Campus Gallery</h1>
+            <p class="lead">Explore our vibrant campus life and facilities through these images</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="{{ url_for('static', filename='images/gallery/campus1.jpg') }}" class="card-img-top" alt="Campus View">
+                <div class="card-body">
+                    <h5 class="card-title">Main Campus Building</h5>
+                    <p class="card-text">Our state-of-the-art main campus building provides a modern learning environment.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="{{ url_for('static', filename='images/gallery/library.jpg') }}" class="card-img-top" alt="Library">
+                <div class="card-body">
+                    <h5 class="card-title">Central Library</h5>
+                    <p class="card-text">Our extensive library houses thousands of books and digital resources for research.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="{{ url_for('static', filename='images/gallery/lab.jpg') }}" class="card-img-top" alt="Laboratory">
+                <div class="card-body">
+                    <h5 class="card-title">Science Laboratory</h5>
+                    <p class="card-text">Well-equipped laboratories for practical learning and research.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="{{ url_for('static', filename='images/gallery/auditorium.jpg') }}" class="card-img-top" alt="Auditorium">
+                <div class="card-body">
+                    <h5 class="card-title">Main Auditorium</h5>
+                    <p class="card-text">Our spacious auditorium hosts various events, seminars, and cultural activities.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="{{ url_for('static', filename='images/gallery/cafeteria.jpg') }}" class="card-img-top" alt="Cafeteria">
+                <div class="card-body">
+                    <h5 class="card-title">Campus Cafeteria</h5>
+                    <p class="card-text">A modern cafeteria serving nutritious and delicious meals for students and staff.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="{{ url_for('static', filename='images/gallery/sports.jpg') }}" class="card-img-top" alt="Sports Facilities">
+                <div class="card-body">
+                    <h5 class="card-title">Sports Complex</h5>
+                    <p class="card-text">Our sports complex offers facilities for various indoor and outdoor sports.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="{{ url_for('static', filename='images/gallery/computerlab.jpg') }}" class="card-img-top" alt="Computer Lab">
+                <div class="card-body">
+                    <h5 class="card-title">Computer Laboratory</h5>
+                    <p class="card-text">Modern computer labs with the latest hardware and software for practical learning.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="{{ url_for('static', filename='images/gallery/hostel.jpg') }}" class="card-img-top" alt="Hostel">
+                <div class="card-body">
+                    <h5 class="card-title">Student Hostels</h5>
+                    <p class="card-text">Comfortable and secure accommodation for students staying on campus.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow">
+                <img src="{{ url_for('static', filename='images/gallery/garden.jpg') }}" class="card-img-top" alt="Garden">
+                <div class="card-body">
+                    <h5 class="card-title">Campus Garden</h5>
+                    <p class="card-text">Beautiful green spaces for relaxation and outdoor study sessions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

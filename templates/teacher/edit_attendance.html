@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Edit Attendance - {{ subject.name }} ({{ subject.code }})</h2>
+    <h5 class="text-muted mb-4">Date: {{ date }}</h5>
+    
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">Update Attendance Records</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('teacher.edit_attendance', subject_id=subject.id, date=date) }}">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Roll Number</th>
+                                <th>Student Name</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ student.roll_number }}</td>
+                                <td>{{ student.name }}</td>
+                                <td>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="status_{{ student.id }}" id="present_{{ student.id }}" value="Present" 
+                                            {% if attendance_records[student.id] == 'Present' %}checked{% endif %}>
+                                        <label class="form-check-label" for="present_{{ student.id }}">Present</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="status_{{ student.id }}" id="absent_{{ student.id }}" value="Absent"
+                                            {% if attendance_records[student.id] == 'Absent' %}checked{% endif %}>
+                                        <label class="form-check-label" for="absent_{{ student.id }}">Absent</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="status_{{ student.id }}" id="late_{{ student.id }}" value="Late"
+                                            {% if attendance_records[student.id] == 'Late' %}checked{% endif %}>
+                                        <label class="form-check-label" for="late_{{ student.id }}">Late</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{{ url_for('teacher.view_attendance', subject_id=subject.id) }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Update Attendance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
